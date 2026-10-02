@@ -28,7 +28,7 @@ if __name__ == "__main__":
 
     with cfbd.ApiClient(configuration) as api_client:
         games_api = cfbd.GamesApi(api_client)
-        response = games_api.get_games(year=YEAR, season_type="both")
+        response = games_api.get_games(year=year, season_type="both")
         with open(f"{year}.csv", "w") as file:
             file_csv = csv.writer(file, dialect="unix")
             file_csv.writerow(
