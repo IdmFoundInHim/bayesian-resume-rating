@@ -116,12 +116,20 @@ def fbs_with_fcs(year_selected: int, week_selected: int, convergence: float = 1e
 
 
 def print_ratings(ratings: dict[str, tuple[float, float]]):
-    for k, v in sorted(
+    ratings_sorted = sorted(
         ratings.items(),
         key=lambda x: x[1][0],
         reverse=True,
-    ):
-        print(f"{k}: {v[0]:.{CONVERGENCE_DIGITS}f},  σ = {v[1]:.2f}")
+    )
+    tie_adjustment = 0
+    last = None
+    for i, (team, v) in enumerate(ratings_sorted, start=1):
+        tie = v[0] == last
+        tie_adjustment += tie
+        tie_adjustment *= tie
+        last = v[0]
+        ranking = i - tie_adjustment
+        print(f"{ranking:>3}. {team}: {v[0]:.{CONVERGENCE_DIGITS}f},  σ = {v[1]:.2f}")
 
 
 def get_fbs_ratings(year: int, week: int) -> dict[str, tuple[float, float]]:
