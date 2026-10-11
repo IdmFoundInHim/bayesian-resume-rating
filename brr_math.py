@@ -111,20 +111,37 @@ def iter_ratings(
     ratings: dict[str, tuple[float, float]] | None = None,
     teams: list[str] | None = None,
 ) -> tuple[float, float, dict[str, tuple[float, float]]]:
+    def deltamax(ratings, prev_ratings):
+        out = 0
+        for team in ratings:
+            convergence_team = abs(ratings[team][0] - prev_ratings[team][0])
+            out = max(convergence_team, out)
+        return out
+
     if ratings is None:
         ratings = {team: (0.0, 1.0) for game in season for team in game}
+
+    interactive_mode = False
     while True:
-        prev_ratings = ratings
-        prev_parity = parity
-        ratings = next_ratings(season, parity, ratings, teams)
-        parity = calc_parity(season, ratings)
-        if (
-            all(
-                map(
-                    lambda t: abs(ratings[t][0] - prev_ratings[t][0]) < convergence,
-                    ratings,
-                )
+        prev_ratings, prev_parity = ratings, parity
+        try:
+            ratings = next_ratings(season, parity, ratings, teams)
+            parity = calc_parity(season, ratings)
+        except KeyboardInterrupt:
+            input(
+                "Stopped and entered interactive mode. Press enter to advance."
             )
-            and abs(parity - prev_parity) < convergence
-        ):
+            ratings, parity = prev_ratings, prev_parity
+            interactive_mode = True
+            continue
+        convergence_current = max(
+            deltamax(ratings, prev_ratings), abs(parity - prev_parity)
+        )
+        if convergence_current < convergence:
             return convergence, parity, ratings
+        if interactive_mode:
+            answer = input(
+                f"Convergence {convergence_current*1.01}. Save and quit [Y/n]?"
+            ).lower()
+            if not answer or answer[0] == "y":
+                return convergence_current * 1.01, parity, ratings

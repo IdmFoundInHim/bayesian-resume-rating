@@ -53,6 +53,7 @@ def cache_ratings(games_func: Callable[[str], list[tuple[str, str]]]):
                 try:
                     cache_file.seek(0)
                     json.dump(cache, cache_file)
+                    cache_file.truncate()
                 except Exception as e:
                     print()
                     print(cache)
@@ -90,7 +91,9 @@ def fbs_with_fcs(year_selected: int, week_selected: int, convergence: float = 1e
         return args
 
     tag = f"{year_selected}w{week_selected:02}"
-    squashed = fbs_squashed(file, tag + "fbsq", convergence=convergence)[2]
+    convergence, _, squashed = fbs_squashed(
+        file, tag + "fbsq", convergence=convergence
+    )
     try:
         mu, sigma = squashed.pop("FCS                                     0         ")
     except KeyError:
