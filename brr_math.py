@@ -7,7 +7,9 @@ import scipy.special as special
 
 
 def calc_win_probability(
-    win_team: tuple[float, float], lose_team: tuple[float, float], parity: float
+    win_team: tuple[float, float],
+    lose_team: tuple[float, float],
+    parity: float,
 ) -> float:
     delta = win_team[0] - lose_team[0]
     sigma = np.sqrt(
@@ -97,7 +99,10 @@ def next_ratings(
             -np.inf,
             np.inf,
         )
-        ratings[team] = (rating, np.sqrt(variance_numerator[0] / denominator[0]))
+        ratings[team] = (
+            rating,
+            np.sqrt(variance_numerator[0] / denominator[0]),
+        )
         print(
             f"{team}: {tuple(map(lambda x: float(typing.cast(np.float64, x)), ratings[team]))}"
         )
@@ -128,9 +133,7 @@ def iter_ratings(
             ratings = next_ratings(season, parity, ratings, teams)
             parity = calc_parity(season, ratings)
         except KeyboardInterrupt:
-            input(
-                "Stopped and entered interactive mode. Press enter to advance."
-            )
+            input("Stopped and entered interactive mode. Press enter to advance.")
             ratings, parity = prev_ratings, prev_parity
             interactive_mode = True
             continue

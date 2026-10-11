@@ -230,7 +230,10 @@ if __name__ == "__main__":
     team_ratings = get_fbs_ratings(year, week)
     if year >= LAST_UPDATED:
         year = LAST_UPDATED - 1
-        print("Warning: conference affiliations may be out of date", file=sys.stderr)
+        print(
+            "Warning: conference affiliations may be out of date",
+            file=sys.stderr,
+        )
     current_conference_members = {
         conference: [
             team

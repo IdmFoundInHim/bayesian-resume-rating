@@ -73,7 +73,10 @@ def all_games(*args):
 
 
 def add_division_filter(
-    division_name: str, /, include_others: bool = True, squash_others: bool = True
+    division_name: str,
+    /,
+    include_others: bool = True,
+    squash_others: bool = True,
 ) -> Callable[[Key], Key]:
     def decorator(key: Key) -> Key:
         def final_function(
@@ -125,7 +128,10 @@ def add_division_filter(
 
 
 def add_conference_filter(
-    conference_name: str, /, include_others: bool = False, squash_others: bool = False
+    conference_name: str,
+    /,
+    include_others: bool = False,
+    squash_others: bool = False,
 ) -> Callable[[Key], Key]:
     def decorator(key: Key) -> Key:
         def final_function(

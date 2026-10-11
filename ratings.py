@@ -4,7 +4,12 @@ from typing import TypeVar
 
 from brr_math import iter_ratings, calc_parity
 from custom_io import int_input
-from data import csv2list, add_division_filter, add_week_filter, TEAM_NAME_LENGTH
+from data import (
+    csv2list,
+    add_division_filter,
+    add_week_filter,
+    TEAM_NAME_LENGTH,
+)
 
 CONVERGENCE_DIGITS = 6
 _CONVERGENCE = 10.0**-CONVERGENCE_DIGITS
@@ -91,16 +96,14 @@ def fbs_with_fcs(year_selected: int, week_selected: int, convergence: float = 1e
         return args
 
     tag = f"{year_selected}w{week_selected:02}"
-    convergence, _, squashed = fbs_squashed(
-        file, tag + "fbsq", convergence=convergence
-    )
+    convergence, _, squashed = fbs_squashed(file, tag + "fbsq", convergence=convergence)
     try:
         mu, sigma = squashed.pop("FCS                                     0         ")
     except KeyError:
         return fbs_full(file, tag + "fbs", convergence=convergence, ratings=squashed)
+    squashed_fcs = fcs_squashed(file, tag + "fcsq", convergence=convergence)[2]
     fcs_in_fbs = {
-        k: (v[0] * sigma + mu, v[1] * sigma + sigma)
-        for k, v in fcs_squashed(file, tag + "fcsq", convergence=convergence)[2].items()
+        k: (v[0] * sigma + mu, v[1] * sigma + sigma) for k, v in squashed_fcs.items()
     }
     del fcs_in_fbs["FBS                                     0         "]
     return fbs_full(
