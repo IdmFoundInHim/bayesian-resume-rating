@@ -188,26 +188,39 @@ def previous_monday(dt: datetime) -> datetime:
     return dt.replace(hour=5, minute=0, second=0, microsecond=0)
 
 
+def season_info(csv_file: str):
+    start_regular = datetime.max.replace(tzinfo=timezone.utc)
+    weeks_regular = 0
+    start_post = datetime.max.replace(tzinfo=timezone.utc)
+    end_post = datetime.min.replace(tzinfo=timezone.utc)
+    with open(csv_file, "r") as file:
+        reader = csv.reader(file)
+        next(reader)
+        for row in reader:
+            date = datetime.fromisoformat(row[2])
+            if row[1] == "regular":
+                start_regular = min(date, start_regular)
+                weeks_regular = max(int(row[0]), weeks_regular)
+            else:
+                start_post = min(date, start_post)
+                end_post = max(date, end_post)
+    start_post = previous_monday(start_post)
+    return (start_regular, weeks_regular, start_post, end_post)
+
+
+def postseason_week(
+    time: datetime, postseason_start: datetime, regular_season_weeks: int
+) -> float:
+    return regular_season_weeks + (time - postseason_start) / timedelta(weeks=1)
+
+
 def add_week_filter(
     last_week: int, csv_file: str | None = None
 ) -> Callable[[Key], Key]:
-    include_postseason = False
-    if csv_file is not None:
-        with open(csv_file, "r") as file:
-            reader = csv.reader(file)
-            next(reader)
-            reg_season_end_week = 0
-            reg_season_end_date = datetime.max.replace(tzinfo=timezone.utc)
-            for row in reader:
-                if row[1] == "postseason":
-                    reg_season_end_date = min(
-                        datetime.fromisoformat(row[2]), reg_season_end_date
-                    )
-                else:
-                    reg_season_end_week = max(int(row[0]), reg_season_end_week)
-            reg_season_end_date = previous_monday(reg_season_end_date)
-        if last_week > reg_season_end_week:
-            include_postseason = True
+    if csv_file is None:
+        raise FileNotFoundError("Missing results!")
+    _, reg_season_end_week, reg_season_end_date, _ = season_info(csv_file)
+    include_postseason = last_week > reg_season_end_week
 
     def decorator(key: Key) -> Key:
         def final_function(
@@ -222,9 +235,9 @@ def add_week_filter(
             _8: str,
         ) -> Row:
             if not before_playoffs:
-                week = (start_time - reg_season_end_date) / timedelta(
-                    weeks=1
-                ) + reg_season_end_week
+                week = postseason_week(
+                    start_time, reg_season_end_date, reg_season_end_week
+                )
             if week > last_week:
                 home = ""
             return key(week, before_playoffs, start_time, home, _4, _5, _6, _7, _8)

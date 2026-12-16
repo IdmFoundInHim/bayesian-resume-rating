@@ -3,7 +3,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 from brr_math import iter_ratings, calc_parity
-from custom_io import int_input
+from custom_io import int_input, select_week
 from data import (
     csv2list,
     add_division_filter,
@@ -147,6 +147,5 @@ def get_fbs_ratings(year: int, week: int) -> dict[str, tuple[float, float]]:
 
 
 if __name__ == "__main__":
-    year = int_input("Year: ", 2024)
-    week = int_input("Week: ", 21)
+    year, week = select_week()
     print_ratings(get_fbs_ratings(year, week))

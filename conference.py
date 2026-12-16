@@ -1,7 +1,7 @@
 from statistics import mean
 import sys
 
-from custom_io import int_input
+from custom_io import int_input, select_week
 from ratings import get_fbs_ratings
 
 SHOW_DIGITS = 4
@@ -225,8 +225,7 @@ CONFERENCES = {  # dict[conference, dict[team, (year_joined, year_left)]]
 }
 
 if __name__ == "__main__":
-    year = int_input("Year: ", 2024)
-    week = int_input("Week: ", 21)  # 2024 had 21 weeks, 2023 had 17 weeks
+    year, week = select_week()
     team_ratings = get_fbs_ratings(year, week)
     if year >= LAST_UPDATED:
         year = LAST_UPDATED - 1
